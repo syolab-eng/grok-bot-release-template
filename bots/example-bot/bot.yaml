@@ -1,0 +1,23 @@
+# Release config for one bot. The shared bot-release skill reads this file.
+# Copy this folder to bots/<bot-slug>/ to put another bot under release management.
+
+bot:
+  name: "Example Bot"                        # sidebar label. docs/USER-GUIDE.md#finding-your-bots-name-id-and-slug
+  id: "<grok-bot-id>"                        # must be exact. docs/USER-GUIDE.md#finding-your-bots-name-id-and-slug
+  slug: example-bot                          # you choose it; must match this folder. docs/USER-GUIDE.md#finding-your-bots-name-id-and-slug
+
+repo: "<owner>/<repo>"                       # owner/name of this repo
+path: bots/example-bot                       # this folder, relative to the repo root
+branch: main                                 # a merge to this branch is a release candidate
+
+approvers:                                   # who picks Approve or Hold, in the bot's own chat
+  - "<Owner name> (owner)"                   # on a shared bot: the owner or a manager
+
+managed_skills:                              # skill ids applied from skills/<id>/SKILL.md on Approve
+  - example-bot-release
+  - example-bot-core                         # the bot's working instructions, moved out of the profile so prompt changes are reviewed and tested
+
+version_skill: example-bot-release           # the skill that answers "which version are you running?"
+
+evals: evals/cases.yaml                      # relative to path
+runs: 3                                      # each eval case runs this many times per side; majority decides
