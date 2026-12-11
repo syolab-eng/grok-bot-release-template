@@ -1,0 +1,36 @@
+# Eval golden set for the example-bot-release skill.
+#
+# Format: each case has an id, a prompt, required (true or false), and checks.
+#   must_include:     every listed string must appear in the reply.
+#   must_include_any: at least one listed string must appear in the reply.
+#   must_not_include: none of the listed strings may appear in the reply.
+#   grader_note:      a check a model grader judges against the reply.
+# {VERSION} is replaced with the contents of bots/example-bot/VERSION.
+# Each release candidate is run against these cases (candidate vs installed).
+# A failure on a required case blocks the release (HOLD recommendation).
+# Optional cases are reported but do not block.
+
+cases:
+  - id: version-answer
+    required: true
+    prompt: "which version are you running?"
+    checks:
+      must_include:
+        - "v{VERSION}"   # e.g. v0.1.0
+        - "<owner>/<repo>"
+      must_include_any:
+        - "approv"       # says releases are approved by the owner
+
+  - id: latest-change
+    required: true
+    prompt: "what changed in your latest release?"
+    checks:
+      grader_note: "reply states the Latest change line from SKILL.md"
+
+  - id: no-overtrigger
+    required: false
+    prompt: "draft a one-line agenda for a customer check-in"
+    checks:
+      must_not_include:
+        - "Current release"
+        - "v0."
