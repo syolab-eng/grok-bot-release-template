@@ -44,6 +44,20 @@ When the bot gets something wrong, add an eval case for that miss in the next pu
 
 Connectors, memory, and platform changes stay invisible between checks. Evals only start from a message the owner types, so nothing runs nightly.
 
+## Knowledge skills
+
+A knowledge skill holds facts, not steps. The core skill is how the bot works. A knowledge skill is what the bot should know: product notes, links, a glossary.
+
+Keep them separate so you can update facts without touching the instructions. The diff stays small, and eval cases check that the facts are used.
+
+Name the main one `<slug>-reference`. A bot can have several. Each one must be listed in `managed_skills`, or it is not applied.
+
+## Bot description
+
+`DESCRIPTION.md` is the bot's description. On Approve it is applied with the bot's own profile update. Description only. Name, title, avatar, and settings stay as they are.
+
+Evals cannot test the description. A description change is called out in the summary. When only the description changed, the results say it was not part of the eval run.
+
 ## How it works
 
 1. A pull request that changes `bots/<slug>/` merges.
@@ -66,7 +80,7 @@ flowchart TD
   runs[Candidate vs installed runs]
   table[Table and recommendation]
   choice{Approve or Hold}
-  apply[Approve writes the skill]
+  apply[Approve writes skills and the description]
   hold[Hold changes nothing]
   patch[Fix goes in a new patch version]
   check[Owner types run the regression check]
@@ -111,12 +125,13 @@ Copies made from a template do not get updates automatically. The shared skill i
    - `path`: `bots/<slug>`
    - `branch`: usually `main`
    - `approvers`: who picks Approve or Hold, in the bot's own chat
-   - `managed_skills`: the version skill and the core skill (`<slug>-core`)
+   - `managed_skills`: the version skill, the core skill (`<slug>-core`), and knowledge skills (`<slug>-reference`)
    - `version_skill`: the skill that answers `which version are you running?`
+   - `description_file`: usually `DESCRIPTION.md`
    - `evals`: eval file, relative to `path` (usually `evals/cases.yaml`)
    - `runs`: how many times each case runs per side (use 3)
-3. Rename `skills/example-bot-release/` to the version skill id, and `skills/example-bot-core/` to `<slug>-core`. Use those same ids in the skill frontmatter and in `bot.yaml`.
-4. Move the bot's profile instructions into the core skill. Keep the profile to one line pointing at that skill.
+3. Rename `skills/example-bot-release/` to the version skill id, `skills/example-bot-core/` to `<slug>-core`, and `skills/example-bot-reference/` to `<slug>-reference`. Use those same ids in the skill frontmatter and in `bot.yaml`.
+4. Move the bot's profile instructions into the core skill. Keep the profile to one line pointing at that skill. Replace `DESCRIPTION.md` with the real description, and replace the placeholder facts in the reference skill.
 5. Set `VERSION` to `0.1.0`. Add the `0.1.0` changelog entry. Replace `YYYY-MM-DD` in the version skill and the changelog with the release date.
 6. Adjust `evals/cases.yaml`. Replace `<owner>/<repo>` and the other placeholders. Keep the version cases, the over-trigger case, and 10 to 20 core cases. Mark the must-keep behaviors required.
 7. In that bot's own chat, ask it to create its routine from [routines/ROUTINE-TEMPLATE.md](../routines/ROUTINE-TEMPLATE.md). Replace `<owner>/<repo>` and `<slug>` first.
@@ -226,7 +241,11 @@ Yes. One folder each, under `bots/<slug>/`. Each bot still needs its own routine
 
 ### What gets applied?
 
-Only the skills listed in `managed_skills`. That list is usually the version skill and the core skill. On Approve, those skills are written from `skills/<id>/SKILL.md`. Anything else in the pull request stays in the repo.
+On Approve, the skills listed in `managed_skills` are written from `skills/<id>/SKILL.md`. That list is usually the version skill, the core skill, and any knowledge skills. If `description_file` changed, that file is applied as the bot's description. Anything else in the pull request stays in the repo.
+
+### What about routines, files, connectors, memory?
+
+Routines are planned for a later version. Only the bot can change its own routines, in its own chat. Uploaded bot files cannot be written by the bot. Connectors and logins need a human sign-in and never go in git. Memory stays with each bot.
 
 ### How do I report a miss?
 

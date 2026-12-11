@@ -1,6 +1,6 @@
 # Grok Bot release template
 
-A GitHub template for putting any Grok Bot under release management. Each bot keeps its version skill, its core instructions, and its eval cases in `bots/<slug>/`. After a pull request merges, that bot's routine follows the shared `bot-release` skill, posts a short summary, and writes the skills only after the owner approves. Every release checks for regressions, and the owner can type `run the regression check` when the platform, model, or memory changes.
+A GitHub template for putting any Grok Bot under release management. Each bot keeps its version skill, its core instructions, its knowledge skills, its description, and its eval cases in `bots/<slug>/`. After a pull request merges, that bot's routine follows the shared `bot-release` skill, posts a short summary, and writes the managed skills and the description only after the owner approves. Every release checks for regressions, and the owner can type `run the regression check` when the platform, model, or memory changes.
 
 ```mermaid
 flowchart TD
@@ -11,7 +11,7 @@ flowchart TD
   runs[Candidate vs installed runs]
   table[Table and recommendation]
   choice{Approve or Hold}
-  apply[Approve writes the skill]
+  apply[Approve writes skills and the description]
   hold[Hold changes nothing]
   patch[Fix goes in a new patch version]
   check[Owner types run the regression check]
@@ -51,13 +51,16 @@ flowchart TD
 ├── bots/  # one folder per bot
 │   └── example-bot/  # placeholder bot you copy
 │       ├── CHANGELOG.md  # what changed in this bot
+│       ├── DESCRIPTION.md  # bot description, applied on Approve
 │       ├── VERSION  # current semver
-│       ├── bot.yaml  # name, id, slug, skills, and evals
+│       ├── bot.yaml  # name, id, slug, skills, description, and evals
 │       ├── evals/  # cases for every release
-│       │   └── cases.yaml  # version cases, core cases, and a regression example
+│       │   └── cases.yaml  # version cases, core cases, knowledge cases, and a regression example
 │       └── skills/  # skills applied on Approve
 │           ├── example-bot-core/  # core skill folder
 │           │   └── SKILL.md  # working instructions, moved out of the profile
+│           ├── example-bot-reference/  # knowledge skill folder
+│           │   └── SKILL.md  # facts the bot should know, not steps
 │           └── example-bot-release/  # version skill folder
 │               └── SKILL.md  # answers which version is running
 ├── docs/  # owner guide and the shared skill

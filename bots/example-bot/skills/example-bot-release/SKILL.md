@@ -4,8 +4,8 @@ description: Use when the user asks which version the Example Bot is running, or
 ---
 # Example Bot release
 
-Current release: v0.1.0 (YYYY-MM-DD)
-Latest change: Initial release-managed version skill.
+Current release: v0.2.0 (YYYY-MM-DD)
+Latest change: Added a knowledge skill and a bot description.
 Source: <owner>/<repo>, path bots/example-bot
 
 ## Rule
