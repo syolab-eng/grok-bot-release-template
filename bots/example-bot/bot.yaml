@@ -2,9 +2,9 @@
 # Copy this folder to bots/<bot-slug>/ to put another bot under release management.
 
 bot:
-  name: "Example Bot"
-  id: "<grok-bot-id>"                        # Grok Bot id
-  slug: example-bot                          # must match the folder name
+  name: "Example Bot"                        # sidebar label. docs/USER-GUIDE.md#finding-your-bots-name-id-and-slug
+  id: "<grok-bot-id>"                        # must be exact. docs/USER-GUIDE.md#finding-your-bots-name-id-and-slug
+  slug: example-bot                          # you choose it; must match this folder. docs/USER-GUIDE.md#finding-your-bots-name-id-and-slug
 
 repo: "<owner>/<repo>"                       # owner/name of this repo
 path: bots/example-bot                       # this folder, relative to the repo root

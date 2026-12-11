@@ -89,10 +89,21 @@ The same diagram is in the [README](../README.md).
 
 Copies made from a template do not get updates automatically. The shared skill in the Grok Bot library is the live copy. The file in this repo is the copy you paste.
 
+## Finding your bot's name, id and slug
+
+**name.** The display name shown in the Grok Bot sidebar. It is a label in the release summary and the Approve/Hold question. The release still works if it differs from the sidebar. Use the bot's real name so the messages are clear.
+
+**id.** This field must be exact. It ties the folder to one bot. Two ways to get it:
+
+1. Open the bot's chat and ask `what's your bot id?` Every bot can read its own id.
+2. Copy a link to the bot. The id is the part after `id=` in `grokbot://app/v1/agent?id=<id>`. It looks like a UUID, for example `00000000-0000-0000-0000-000000000000`.
+
+**slug.** You choose this. Use short lowercase words with dashes, for example `example-bot`. It must match the folder name under `bots/`, the slug in that bot's release routine prompt, and the prefix of its core skill (`<slug>-core`).
+
 ## Add a bot
 
 1. Copy `bots/example-bot/` to `bots/<slug>/`. The slug matches the folder name.
-2. Fill in `bot.yaml`:
+2. Fill in `bot.yaml`. For name, id, and slug, follow [Finding your bot's name, id and slug](#finding-your-bots-name-id-and-slug):
    - `name`: display name
    - `id`: Grok Bot id
    - `slug`: folder name
