@@ -1,0 +1,7 @@
+# Replace @your-github-handle with the maintainer and @backup-handle with a backup.
+# Leave these lines commented until then, so a copy of this template does not
+# assign reviews to a placeholder. A change to the shared skill needs this review.
+
+# docs/ @your-github-handle @backup-handle
+# docs/bot-release-skill.md @your-github-handle @backup-handle
+# .github/ @your-github-handle @backup-handle

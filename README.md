@@ -32,6 +32,45 @@ flowchart TD
 5. In that bot's own chat, create its routine from `routines/ROUTINE-TEMPLATE.md`.
 6. Ship a change on a branch, merge the pull request, type `run the evals` in the bot's chat, then Approve or Hold. After a platform or model change, type `run the regression check`.
 
+## What's in the template
+
+```
+.
+├── .github/  # pull request checklist, owners, and issue forms
+│   ├── CODEOWNERS  # who reviews the shared skill, commented until you set handles
+│   ├── ISSUE_TEMPLATE/  # forms for bugs, features, and misses
+│   │   ├── bot_got_it_wrong.yml  # turn a miss into an eval case
+│   │   ├── bug_report.yml  # what happened and what you expected
+│   │   ├── config.yml  # blank issues are off
+│   │   └── feature_request.yml  # problem, proposal, and whether the layout changes
+│   └── PULL_REQUEST_TEMPLATE.md  # checklist for a bot release
+├── .gitignore  # local junk and secret files
+├── CHANGELOG.md  # template changelog
+├── CONTRIBUTING.md  # how to propose a change
+├── README.md  # what this template is and how to start
+├── bots/  # one folder per bot
+│   └── example-bot/  # placeholder bot you copy
+│       ├── CHANGELOG.md  # what changed in this bot
+│       ├── VERSION  # current semver
+│       ├── bot.yaml  # name, id, slug, skills, and evals
+│       ├── evals/  # cases for every release
+│       │   └── cases.yaml  # version cases, core cases, and a regression example
+│       └── skills/  # skills applied on Approve
+│           ├── example-bot-core/  # core skill folder
+│           │   └── SKILL.md  # working instructions, moved out of the profile
+│           └── example-bot-release/  # version skill folder
+│               └── SKILL.md  # answers which version is running
+├── docs/  # owner guide and the shared skill
+│   ├── USER-GUIDE.md  # how to set up a bot and ship a release
+│   └── bot-release-skill.md  # shared release skill
+└── routines/  # how to create the per-bot routine
+    └── ROUTINE-TEMPLATE.md  # pr-merged routine and a paste line
+```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose a change, test it on a scratch bot, and tag a release.
+
 ## Docs
 
 - [User guide](docs/USER-GUIDE.md)
@@ -39,3 +78,4 @@ flowchart TD
 - [Routine template](routines/ROUTINE-TEMPLATE.md)
 - [Example bot](bots/example-bot/bot.yaml)
 - [Template changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md)

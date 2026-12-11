@@ -227,3 +227,7 @@ Yes. One folder each, under `bots/<slug>/`. Each bot still needs its own routine
 ### What gets applied?
 
 Only the skills listed in `managed_skills`. That list is usually the version skill and the core skill. On Approve, those skills are written from `skills/<id>/SKILL.md`. Anything else in the pull request stays in the repo.
+
+### How do I report a miss?
+
+Open a Bot got it wrong issue. Include the prompt, what the bot said, what it should have said, and a suggested eval case (id, prompt, required, checks). See [CONTRIBUTING.md](../CONTRIBUTING.md).

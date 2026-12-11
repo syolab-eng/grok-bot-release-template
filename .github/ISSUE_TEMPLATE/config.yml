@@ -1,0 +1,6 @@
+blank_issues_enabled: false
+# Replace the URL with a link to CONTRIBUTING.md in your copy of this repo.
+contact_links:
+  - name: Contributing guide
+    url: https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/setting-guidelines-for-repository-contributors
+    about: Read CONTRIBUTING.md in this repo before you open an issue.
