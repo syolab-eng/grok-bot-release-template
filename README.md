@@ -70,6 +70,17 @@ flowchart TD
     └── ROUTINE-TEMPLATE.md  # pr-merged routine and a paste line
 ```
 
+## What's managed here and what isn't
+
+| Where | What |
+| --- | --- |
+| Managed in the repo | Core skill, knowledge skills, version skill, bot description, and eval cases. Versioned, tested, and applied on Approve. |
+| Text files | Playbooks, FAQs, and product notes go in a knowledge skill so they are versioned and tested. |
+| Not in the repo | Connectors and secrets need a human sign-in and never go in git. Memory is what the bot learns over time. |
+| Not yet | PDFs, spreadsheets, and images are uploaded in the app. The bot cannot write them. Routines are planned for a later version. |
+
+The longer note is in [What about routines, files, connectors, memory?](docs/USER-GUIDE.md#what-about-routines-files-connectors-memory).
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose a change, test it on a scratch bot, and tag a release.
