@@ -1,0 +1,26 @@
+name: Feature request
+description: Propose a change to the template.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+    validations:
+      required: true
+  - type: dropdown
+    id: layout-change
+    attributes:
+      label: Would this change bot.yaml or the layout?
+      options:
+        - "No"
+        - "bot.yaml"
+        - "Folder layout"
+        - "Both"
+    validations:
+      required: true

@@ -1,0 +1,29 @@
+name: Bug report
+description: Something in a release or in this template went wrong.
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+    validations:
+      required: true
+  - type: textarea
+    id: bot-yaml
+    attributes:
+      label: bot.yaml snippet
+      description: Paste the relevant part of bot.yaml. Leave out ids.
+    validations:
+      required: false
+  - type: textarea
+    id: results
+    attributes:
+      label: Release message or results table
+      description: Paste the summary or the pass/fail table if you have one.
+    validations:
+      required: false
