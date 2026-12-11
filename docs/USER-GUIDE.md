@@ -6,7 +6,7 @@ How an owner puts a Grok Bot under release management with this template.
 
 Bots change by prompt edits. Those edits have no history, no review, and no test. This gives each bot a version, a changelog, a reviewable pull request, regression tests before anything is applied, and an explicit human approval.
 
-- It catches regressions. A deliberately broken v0.3.0 was held before it reached the bot.
+- It catches regressions. A bot went from no version skill to v0.1.0 with 6 of 6 checks. A deliberately broken release was held.
 - It leaves an audit trail: the pull request, the changelog, and the approval in the bot's chat.
 - It is safe for shared and team bots. On a shared bot, the owner or a manager approves, in that bot's chat.
 - The same process works across many bots.
@@ -96,7 +96,7 @@ Copies made from a template do not get updates automatically. The shared skill i
    - `name`: display name
    - `id`: Grok Bot id
    - `slug`: folder name
-   - `repo`: `owner/name` of this repo (`syolab-eng/<your-repo>` in the example)
+   - `repo`: `<owner>/<repo>`
    - `path`: `bots/<slug>`
    - `branch`: usually `main`
    - `approvers`: who picks Approve or Hold, in the bot's own chat
@@ -140,22 +140,22 @@ Check types:
 
 The version skill needs only a few cases. Always include an over-trigger case: a normal question where the reply must not mention the release.
 
-The core skill needs 10 to 20 cases. Cover call prep, follow-up drafts, secrets, and customer facts. Mark the critical ones `required: true`. The example bot shows a starter set, including a commented regression case to copy after a miss.
+The core skill needs 10 to 20 cases. Cover call prep, follow-up drafts, secrets, and facts about <Customer>. Mark the critical ones `required: true`. The example bot shows a starter set, including a commented regression case to copy after a miss.
 
 Every release runs every case in the file, not only the ones tied to the skill you edited. `runs` (default 3) repeats each case on each side, and a majority passes the case.
 
-Check for the idea. Avoid brittle exact phrasing. Use placeholders such as `<customer>` where a real name would go.
+Check for the idea. Avoid brittle exact phrasing. Use placeholders such as `<Customer>` where a name would go.
 
 ## What the messages look like
 
 Release summary:
 
 ```
-**Account - MongoDB v0.1.0 (first release)** · [PR #3](link) merged by Sani
+**Example Bot v0.2.0 → v0.3.0** · [PR #12](link) merged by <Owner name>
 > Initial release-managed version skill.
 
 **Changes**
-- `account-mongodb-release`: answers "which version" with the release, date, source repo and owner approval
+- `example-bot-release`: answers "which version" with the release, date, source repo and owner approval
 - Evals: 3 cases (2 required)
 
 **Flags:** none

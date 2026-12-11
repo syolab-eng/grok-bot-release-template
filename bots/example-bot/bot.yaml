@@ -6,7 +6,7 @@ bot:
   id: "<grok-bot-id>"                        # Grok Bot id
   slug: example-bot                          # must match the folder name
 
-repo: "syolab-eng/<your-repo>"               # owner/name of this repo
+repo: "<owner>/<repo>"                       # owner/name of this repo
 path: bots/example-bot                       # this folder, relative to the repo root
 branch: main                                 # a merge to this branch is a release candidate
 

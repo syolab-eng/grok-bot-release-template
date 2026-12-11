@@ -8,7 +8,7 @@ One procedure for every bot whose setup lives in a release repo. Each bot runs i
 
 ## Inputs
 
-- **repo** and **slug**, given by the bot's routine prompt (for example `syolab-eng/grok-bot-release-lab`, `account-mongodb`).
+- **repo** and **slug**, given by the bot's routine prompt (for example `<owner>/<repo>`, `example-bot`).
 - **bot.yaml** at `bots/<slug>/bot.yaml`: bot name and id, path, branch, approvers, managed_skills (usually the version skill plus a `<slug>-core` skill with the bot's working instructions), version_skill, evals, runs (default 3).
 - All GitHub reads use the cursor-github connector, read-only. Never create branches, commits, tags or PRs from this skill. Never create or modify GitHub PATs.
 
@@ -38,7 +38,7 @@ One procedure for every bot whose setup lives in a release repo. Each bot runs i
 1. Send the summary in exactly this shape, nothing more (about 8 lines). Leave out any line that has nothing to say, except Flags.
 
    ```
-   **<Bot name> v<old> → v<new>** · [PR #<n>](<url>) merged by <name>
+   **Example Bot v0.2.0 → v0.3.0** · [PR #12](link) merged by <Owner name>
    > <CHANGELOG entry for the new version, one line>
 
    **Changes**
@@ -51,7 +51,7 @@ One procedure for every bot whose setup lives in a release repo. Each bot runs i
    Reply **run the evals** to test it.
    ```
 
-   For a first release write `v<new> (first release)` instead of `v<old> → v<new>`. Put widened powers or a downgrade on its own bold line above Changes. No narrative paragraphs, no restating the eval prompts.
+   For a first release write `Example Bot v0.1.0 (first release)` instead of `Example Bot v0.2.0 → v0.3.0`. Use this bot's name, versions, PR, and owner on that line. Put widened powers or a downgrade on its own bold line above Changes. No narrative paragraphs, no restating the eval prompts.
 2. Eval runs only start from a message the owner types, not from a wake, so do not try to start them here.
 3. Do not apply anything yet. While evals run, send no progress messages; send only the results.
 
