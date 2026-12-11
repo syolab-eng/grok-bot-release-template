@@ -8,3 +8,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.0] - 2026-12-10
 ### Added
 - Initial template: user guide, shared bot-release skill copy, example bot, routine template, and pull request checklist.
+- Regression prevention: a core skill for the bot's working instructions, core eval cases that run on every release, 3 runs with a majority vote, a Hold when a required case regresses, `run the regression check` after a platform, model, connector, or memory change, and a place to turn each miss into a test.

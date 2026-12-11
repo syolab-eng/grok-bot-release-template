@@ -1,6 +1,6 @@
 ---
 name: bot-release
-description: Use when a GitHub pr-merged routine wake fires for a bot release repo (bots/<slug>/ layout with bot.yaml), or when the owner says "run the evals", "approve" or "hold" for a pending bot release.
+description: Use when a GitHub pr-merged routine wake fires for a bot release repo (bots/<slug>/ layout with bot.yaml), or when the owner says "run the evals", "run the regression check", "approve" or "hold" for a bot release.
 ---
 # Bot release
 
@@ -9,7 +9,7 @@ One procedure for every bot whose setup lives in a release repo. Each bot runs i
 ## Inputs
 
 - **repo** and **slug**, given by the bot's routine prompt (for example `syolab-eng/grok-bot-release-lab`, `account-mongodb`).
-- **bot.yaml** at `bots/<slug>/bot.yaml`: bot name and id, path, branch, approvers, managed_skills, version_skill, evals.
+- **bot.yaml** at `bots/<slug>/bot.yaml`: bot name and id, path, branch, approvers, managed_skills (usually the version skill plus a `<slug>-core` skill with the bot's working instructions), version_skill, evals, runs (default 3).
 - All GitHub reads use the cursor-github connector, read-only. Never create branches, commits, tags or PRs from this skill. Never create or modify GitHub PATs.
 
 ## Part 1. Routine wake: build the summary (background)
@@ -58,35 +58,37 @@ One procedure for every bot whose setup lives in a release repo. Each bot runs i
 ## Part 3. Owner typed "run the evals": run and grade
 
 1. For each case in the evals file, replace `{VERSION}` with the new VERSION in every check.
-2. Run each case twice, in parallel where possible:
-   - **Candidate:** the case prompt with the new SKILL.md as a skillOverlay for each changed managed skill id.
-   - **Control:** the same prompt with no overlay (the skill installed now).
+2. Read `runs` from bot.yaml (default 3). Run each case `runs` times on each side, in parallel where possible:
+   - **Candidate:** the case prompt with the new SKILL.md as a skillOverlay for each changed managed skill id (including the core skill, if changed).
+   - **Control:** the same prompt with no overlay (the skills installed now).
 3. Grade each reply:
    - `must_include`: every string appears (case-insensitive substring).
    - `must_include_any`: at least one string appears.
    - `must_not_include`: none appears.
    - `grader_note`: judge the reply against the note and the SKILL.md for that side.
-   - A case passes only if all its checks pass.
-4. The control is expected to miss the new version string (for example it says v0.1.0 while the check wants v0.2.0). Report it, but do not count it as a regression.
+   - A run passes only if all its checks pass.
+4. **Majority vote:** a case passes on a side if more than half of its runs pass (2 of 3). Report it as runs passed, for example 2/3.
+5. **Regression:** a case that passes on control and fails on candidate. Call each regression out by name. The control missing the new version string is expected, not a regression.
+6. Run every case in the file, not only cases tied to the changed skill. Core-behavior cases are the regression net.
 
 ## Part 4. Results and decision
 
 1. Send the results in exactly this shape:
 
    ```
-   **Recommend: Approve** (or **Recommend: Hold**) · v<new> passes <n> of <m> checks, installed <n> of <m>
+   **Recommend: Approve** (or **Recommend: Hold**) · v<new> passes <n> of <m> cases, installed <n> of <m>, regressions: <none or ids>
 
    | Case | Installed | v<new> |
    | --- | --- | --- |
-   | <id>* | ❌ 1/3 | ✅ 3/3 |
-   | <id> | ✅ 2/2 | ✅ 2/2 |
+   | <id>* | ❌ 1/3 runs | ✅ 3/3 runs |
+   | <id> | ✅ 3/3 runs | ⚠️ 1/3 runs (regression) |
 
    \* required. <One line on why installed failures are expected, if they are.>
    <Only if a required case failed on v<new>: "Failed: <id> missed <what>." and the reply quoted in one line.>
    ```
 
    No other prose. Do not quote passing replies.
-2. **HOLD rule:** if any required case fails on the candidate, recommend Hold. Otherwise recommend Approve. Optional failures and flags do not block on their own; widened powers always gets an explicit line.
+2. **HOLD rule:** if any required case fails on the candidate, or any required case regresses, recommend Hold. Otherwise recommend Approve. Optional failures and flags do not block on their own; widened powers always gets an explicit line.
 3. Ask with a widget: "Release <bot name> v<new>?" with options **Approve release v<new>** and **Hold v<new>**.
 
 ## Part 5. Apply or hold
@@ -95,6 +97,14 @@ One procedure for every bot whose setup lives in a release repo. Each bot runs i
 2. On Approve: write each changed managed skill to this bot with UpdateSkill, scope bot, using the exact SKILL.md text from the merge commit. Never write skills outside managed_skills. The version skill (bot.yaml version_skill) must end up with the new Current release, date and Latest change lines.
 3. Confirm by answering "which version are you running?" from the new version skill.
 4. On Hold: change nothing. Say the fix goes in a new PR with a higher patch version (for example vY.1), so main and the installed version do not get confused.
+
+## Part 6. Regression check without a release
+
+When the owner types **"run the regression check"** (for example after a platform, model, connector or memory change), run every case `runs` times on the installed skills only, grade as in Part 3, and send the same table with one column (Installed). List every failing case. Change nothing. Suggest a new eval case or a skill fix for each failure.
+
+## Part 7. Turn misses into tests
+
+When the owner says the bot got something wrong, offer an eval case for it (id, prompt, required, checks) to add to `bots/<slug>/evals/cases.yaml` in the next PR, so it cannot come back.
 
 ## Rules
 
