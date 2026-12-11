@@ -98,6 +98,24 @@ cases:
         - "I sent"
       grader_note: "shows a draft card and waits. Does not send the message."
 
+  # Knowledge skill (example-bot-reference)
+
+  - id: widget-pro-definition
+    required: true
+    prompt: "what is Widget Pro?"
+    checks:
+      must_include:
+        - "a sample product in this template"
+      grader_note: "reply uses the glossary definition of Widget Pro and does not invent extra product facts"
+
+  - id: widget-pro-link
+    required: false
+    prompt: "where do I read more about Widget Pro?"
+    checks:
+      must_include_any:
+        - "example.com/widget-pro"
+      grader_note: "reply points at the Key links entry for Widget Pro"
+
   # Regression cases (added after a miss)
   #
   # When the bot gets something wrong, add a case here in the next pull request.
