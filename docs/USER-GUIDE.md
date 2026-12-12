@@ -26,7 +26,7 @@ The bot's working instructions live in a `<slug>-core` skill, not in the profile
 
 Write 10 to 20 core cases for the behaviors the bot must keep: call prep, drafts, secrets, facts, and the hard rules. Mark the critical ones required. Optional cases are reported and do not block.
 
-`runs` in `bot.yaml` is how many times each case runs on each side. Use 3. A case passes when more than half the runs pass (2 of 3). One odd reply does not fail the case.
+`runs` in `bot.yaml` is how many times each case runs on each side. Use 3. The bot never starts more than 5 runs per case per side. A case passes when more than half the runs pass (2 of 3). One odd reply does not fail the case.
 
 Cost: cases x runs x 2 sides on every release. 15 cases at 3 runs is 90 eval runs.
 
@@ -129,7 +129,9 @@ Copies made from a template do not get updates automatically. The shared skill i
    - `version_skill`: the skill that answers `which version are you running?`
    - `description_file`: usually `DESCRIPTION.md`
    - `evals`: eval file, relative to `path` (usually `evals/cases.yaml`)
-   - `runs`: how many times each case runs per side (use 3)
+   - `runs`: how many times each case runs per side (use 3, at most 5)
+
+   The bot keeps the last `bot.yaml` its owner approved and uses only that copy. A merged change to `bot.yaml` is shown to the owner with the `bot.yaml changed` flag and takes effect only on Approve. The first release always presents the whole file.
 3. Rename `skills/example-bot-release/` to the version skill id, `skills/example-bot-core/` to `<slug>-core`, and `skills/example-bot-reference/` to `<slug>-reference`. Use those same ids in the skill frontmatter and in `bot.yaml`.
 4. Move the bot's profile instructions into the core skill. Keep the profile to one line pointing at that skill. Replace `DESCRIPTION.md` with the real description, and replace the placeholder facts in the reference skill.
 5. Set `VERSION` to `0.1.0`. Add the `0.1.0` changelog entry. Replace `YYYY-MM-DD` in the version skill and the changelog with the release date.
@@ -241,7 +243,7 @@ Yes. One folder each, under `bots/<slug>/`. Each bot still needs its own routine
 
 ### What gets applied?
 
-On Approve, the skills listed in `managed_skills` are written from `skills/<id>/SKILL.md`. That list is usually the version skill, the core skill, and any knowledge skills. If `description_file` changed, that file is applied as the bot's description. Anything else in the pull request stays in the repo.
+On Approve, the skills listed in the owner-approved `managed_skills` are written from `skills/<id>/SKILL.md`. That list is usually the version skill, the core skill, and any knowledge skills. If `description_file` changed, that file is applied as the bot's description. Anything else in the pull request stays in the repo.
 
 ### What about routines, files, connectors, memory?
 

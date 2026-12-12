@@ -1,4 +1,5 @@
 # Release config for one bot. The shared bot-release skill reads this file.
+# A merged change here takes effect only after the owner approves it in the bot's chat.
 # Copy this folder to bots/<bot-slug>/ to put another bot under release management.
 
 bot:
@@ -23,4 +24,4 @@ version_skill: example-bot-release           # the skill that answers "which ver
 description_file: DESCRIPTION.md             # applied as the bot description on Approve
 
 evals: evals/cases.yaml                      # relative to path
-runs: 3                                      # each eval case runs this many times per side; majority decides
+runs: 3                                      # each eval case runs this many times per side; majority decides; at most 5

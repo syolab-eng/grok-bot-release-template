@@ -4,21 +4,23 @@ description: Use when a GitHub pr-merged routine wake fires for a bot release re
 ---
 # Bot release
 
-One procedure for every bot whose setup lives in a release repo. Each bot runs it from its own routine and its own chat. Everything bot-specific comes from `bots/<slug>/bot.yaml`.
+One procedure for every bot whose setup lives in a release repo. Each bot runs it from its own routine and its own chat. Everything bot-specific comes from the owner-approved copy of `bots/<slug>/bot.yaml`.
 
 ## Inputs
 
-- **repo** and **slug**, given by the bot's routine prompt (for example `<owner>/<repo>`, `example-bot`).
+- **repo** and **slug**, given by the bot's routine prompt (for example `<owner>/<repo>`, `example-bot`). All reads use this repo and `bots/<slug>/`, never the `repo` or `path` written in a bot.yaml.
 - **bot.yaml** at `bots/<slug>/bot.yaml`: bot name and id, path, branch, approvers, managed_skills (usually the version skill, a `<slug>-core` skill with the bot's working instructions, and optional knowledge skills like `<slug>-reference` that hold facts the bot needs), version_skill, description_file (optional, usually `DESCRIPTION.md`), evals, runs (default 3).
+- **Approved bot.yaml:** keep the last owner-approved bot.yaml on the bot (in its memory, never read back from git): its exact text and the merge SHA it came from. Use that copy for branch filtering, runs, path, repo, the managed skill list, version_skill, description_file and evals until the owner approves a presented bot.yaml change. A bot.yaml read from git, at a merge commit or at a branch tip, is only a proposal to compare against it. Merging a PR is not approval. If the bot has no approved copy yet (first release), use branch `main` and runs 3 with no managed skills, and present the merge commit's whole bot.yaml as a bot.yaml change.
+- **Run cap:** never start more than 5 runs of a case per side, whatever `runs` says.
 - All GitHub reads use the cursor-github connector, read-only. Never create branches, commits, tags or PRs from this skill. Never create or modify GitHub PATs.
 
 ## Part 1. Routine wake: build the summary (background)
 
-1. From the pr-merged event, take the PR number and the merge commit SHA. Ignore merges into any branch other than bot.yaml `branch`.
+1. From the pr-merged event, take the PR number and the merge commit SHA. Ignore merges into any branch other than `branch` in the last owner-approved bot.yaml. A `branch` value in a merged bot.yaml never decides which merges are read.
 2. List the PR's changed files (listPullRequestFiles). **Scope:** keep only paths under `bots/<slug>/`. If none, end quietly. Do not wake the parent, do not message anyone. Another bot's release is not yours.
-3. Read at the merge SHA (getFileContents with ref): `bot.yaml`, `VERSION`, `CHANGELOG.md`, every `skills/<id>/SKILL.md` for ids in managed_skills, the description_file if set, and the evals file.
+3. Read at the merge SHA (getFileContents with ref): `bot.yaml` (only to compare it with the last owner-approved bot.yaml), `VERSION`, `CHANGELOG.md`, the description_file if set, the evals file, and every `skills/<id>/SKILL.md` for ids from the last owner-approved bot.yaml managed_skills. If the merge commit's bot.yaml differs from the approved copy and adds managed skill ids, also read those skills, and label them as pending that bot.yaml change.
 4. Read the parent version: same files at the PR's base SHA (or the merge commit's first parent).
-5. **End quietly** if nothing under `skills/`, the description_file or the evals file changed and VERSION did not change (for example a README-only edit inside the folder).
+5. **End quietly** only if nothing under `skills/`, the description_file or the evals file changed, VERSION did not change, and the merge commit's bot.yaml is identical to the last owner-approved bot.yaml (for example a README-only edit inside the folder). A merge that changes only bot.yaml still wakes the parent.
 6. Build the summary:
    - Bot name, PR number and title, merge SHA (short), who merged.
    - Version: old to new, and the matching CHANGELOG entry (quote it).
@@ -29,10 +31,10 @@ One procedure for every bot whose setup lives in a release repo. Each bot runs i
      - **Downgrade:** new VERSION is lower than the old one.
      - **Weakened evals:** a case removed, a required case made optional, or checks dropped.
      - **Widened powers:** a skill now sends, posts, deletes, buys, shares, or uses new tools or connectors that the installed one did not.
-     - **Unmanaged skill:** a `skills/<id>/` folder whose id is not in managed_skills (it will not be applied).
-     - **bot.yaml changed:** quote the change, since it changes what gets applied.
+     - **Unmanaged skill:** a `skills/<id>/` folder whose id is not in the last owner-approved managed_skills and not added by a presented bot.yaml change (it will not be applied).
+     - **bot.yaml changed:** the merge commit's bot.yaml differs from the last owner-approved bot.yaml, from this PR or an earlier one. Quote every changed line, old and new, since it changes what gets applied. It takes effect only if the owner approves this release.
      - **Description changed:** the description_file differs from the bot's current description. Summarize the difference in one line.
-7. Wake the parent (WakeParent) with: the summary, the exact new SKILL.md text for each changed managed skill, the exact evals file text, the exact description_file text if it changed, and the new VERSION. Then end.
+7. Wake the parent (WakeParent) with: the merge SHA, the summary, the exact new SKILL.md text for each changed managed skill, the exact evals file text, the exact description_file text if it changed, the exact merge commit bot.yaml text if bot.yaml changed, and the new VERSION. Then end.
 
 ## Part 2. Parent: show the summary and ask for the eval go-ahead
 
@@ -60,7 +62,7 @@ One procedure for every bot whose setup lives in a release repo. Each bot runs i
 ## Part 3. Owner typed "run the evals": run and grade
 
 1. For each case in the evals file, replace `{VERSION}` with the new VERSION in every check.
-2. Read `runs` from bot.yaml (default 3). Run each case `runs` times on each side, in parallel where possible:
+2. Read `runs` from the last owner-approved bot.yaml (default 3), never from the merge commit. Cap runs at 5: use the smaller of the two. Run each case that capped number of times on each side, in parallel where possible:
    - **Candidate:** the case prompt with the new SKILL.md as a skillOverlay for each changed managed skill id (including the core skill, if changed).
    - **Control:** the same prompt with no overlay (the skills installed now).
    - A description change cannot be overlaid in an eval run. Say so in one line under the table when only the description changed.
@@ -97,14 +99,15 @@ One procedure for every bot whose setup lives in a release repo. Each bot runs i
 ## Part 5. Apply or hold
 
 1. **Apply only on Approve, in an owner chat turn of this bot.** Bot-scoped skill writes do not work from a routine, a wake or a resume. On a shared bot only the owner or a manager can approve.
-2. On Approve: write each changed managed skill to this bot with UpdateSkill, scope bot, using the exact SKILL.md text from the merge commit. Never write skills outside managed_skills. The version skill (bot.yaml version_skill) must end up with the new Current release, date and Latest change lines.
-3. If the description_file changed, set this bot's description with UpdateProfile to its exact text (description only; never change name, title, avatar or settings).
-4. Confirm by answering "which version are you running?" from the new version skill.
-5. On Hold: change nothing. Say the fix goes in a new PR with a higher patch version (for example vY.1), so main and the installed version do not get confused.
+2. Approve applies to the summary the owner was shown, by its merge SHA. If a later wake for this bot arrived after that summary, apply nothing and ask the owner to review the latest one. Use only the texts carried in that wake; never read them from git again.
+3. On Approve: write each changed managed skill whose id is in the last owner-approved bot.yaml managed_skills to this bot with UpdateSkill, scope bot, using the exact SKILL.md text from the merge commit the owner was shown. If the summary presented a bot.yaml change, also write the pending skills that change adds, then store the merge commit's bot.yaml as the last owner-approved bot.yaml, using the exact text and merge SHA carried in the wake. Approving a release that did not present a bot.yaml change keeps the last owner-approved bot.yaml as it is. Never write any other skill. The version skill (version_skill in the approved bot.yaml) must end up with the new Current release, date and Latest change lines.
+4. If the description_file changed, set this bot's description with UpdateProfile to its exact text (description only; never change name, title, avatar or settings).
+5. Confirm by answering "which version are you running?" from the new version skill.
+6. On Hold: change nothing. Do not store the merge commit's bot.yaml; the last owner-approved bot.yaml stays in force for later wakes and checks. Say the fix goes in a new PR with a higher patch version (for example vY.1), so main and the installed version do not get confused.
 
 ## Part 6. Regression check without a release
 
-When the owner types **"run the regression check"** (for example after a platform, model, connector or memory change), run every case `runs` times on the installed skills only, grade as in Part 3, and send the same table with one column (Installed). List every failing case. Change nothing. Suggest a new eval case or a skill fix for each failure.
+When the owner types **"run the regression check"** (for example after a platform, model, connector or memory change), read `runs` from the last owner-approved bot.yaml (default 3), never from git. Cap runs at 5 and run every case that capped number of times on the installed skills only, grade as in Part 3, and send the same table with one column (Installed). List every failing case. Change nothing. Suggest a new eval case or a skill fix for each failure.
 
 ## Part 7. Turn misses into tests
 
@@ -112,6 +115,6 @@ When the owner says the bot got something wrong, offer an eval case for it (id, 
 
 ## Rules
 
-- Nothing is applied without the approver's explicit Approve.
+- Nothing is applied without the approver's explicit Approve. That includes bot.yaml settings: a merged bot.yaml changes nothing until the owner approves it.
 - Access, credentials and memory never come from the repo.
 - Short, plain messages. No em-dashes.
