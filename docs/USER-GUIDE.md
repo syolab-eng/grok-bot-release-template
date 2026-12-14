@@ -8,7 +8,7 @@ Bots change by prompt edits. Those edits have no history, no review, and no test
 
 - It catches regressions. A bot went from no version skill to v0.1.0 with 6 of 6 checks. A deliberately broken release was held.
 - It leaves an audit trail: the pull request, the changelog, and the approval in the bot's chat.
-- It is safe for shared and team bots. On a shared bot, the owner or a manager approves, in that bot's chat.
+- It is safe for shared and team bots. On a shared bot, only the owner or a manager who is on the approvers list of the last approved release can run the evals, run the regression check, or approve, in that bot's chat. Other users of the bot are refused.
 - The same process works across many bots.
 - It is easy for other solution architects to adopt: copy this template and follow the steps below.
 
@@ -124,7 +124,7 @@ Copies made from a template do not get updates automatically. The shared skill i
    - `repo`: `<owner>/<repo>`
    - `path`: `bots/<slug>`
    - `branch`: usually `main`
-   - `approvers`: who picks Approve or Hold, in the bot's own chat
+   - `approvers`: who can run the evals, run the regression check, and pick Approve or Hold, in the bot's own chat. Each must also be the owner or a manager. A change to this list takes effect only after that release is approved. Until the first release is approved, only the owner can run the evals
    - `managed_skills`: the version skill, the core skill (`<slug>-core`), and knowledge skills (`<slug>-reference`)
    - `version_skill`: the skill that answers `which version are you running?`
    - `description_file`: usually `DESCRIPTION.md`
@@ -211,7 +211,7 @@ With no regression the first line says **Recommend: Approve** and `regressions: 
 
 ## Limits and FAQ
 
-- Eval runs only start from a message the owner types, so each release needs the owner to type `run the evals`.
+- Eval runs only start from a message the owner or an approved manager types, so each release needs one of them to type `run the evals`. The bot checks the signed-in speaker against the approvers list of the last approved release, never the list in the pull request being tested.
 - Bot-scoped skill writes only work in an owner chat turn of that bot, so Approve must happen in that bot's chat.
 - Routines belong to one bot: each bot needs its own routine.
 - Every bot's routine fires on every merge in the repo. The skill's scope rule keeps each bot to its own folder.
@@ -221,7 +221,7 @@ With no regression the first line says **Recommend: Approve** and `regressions: 
 
 ### Why can't it run fully automatically?
 
-An eval run starts only when the owner types `run the evals` or `run the regression check`. A skill write works only in an owner chat turn of that bot. Nothing runs on a timer.
+An eval run starts only when the owner, or a manager on the approved approvers list, types `run the evals` or `run the regression check`. A skill write works only in an owner chat turn of that bot. Nothing runs on a timer.
 
 ### What is a regression?
 
