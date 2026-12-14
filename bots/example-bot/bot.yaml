@@ -10,8 +10,8 @@ repo: "<owner>/<repo>"                       # owner/name of this repo
 path: bots/example-bot                       # this folder, relative to the repo root
 branch: main                                 # a merge to this branch is a release candidate
 
-approvers:                                   # who picks Approve or Hold, in the bot's own chat
-  - "<Owner name> (owner)"                   # on a shared bot: the owner or a manager
+approvers:                                   # who can run the evals, run the regression check, and pick Approve or Hold, in the bot's own chat
+  - "<Owner name> (owner)"                   # each must be the owner or a manager; changes take effect only after that release is approved
 
 managed_skills:                              # skill ids applied from skills/<id>/SKILL.md on Approve
   - example-bot-release
