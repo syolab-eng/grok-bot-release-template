@@ -1,26 +1,20 @@
 # Grok Bot release template
 
-A GitHub template for putting any Grok Bot under release management. Each bot keeps its version skill, its core instructions, its knowledge skills, its description, and its eval cases in `bots/<slug>/`. After a pull request merges, that bot's routine follows the shared `bot-release` skill, posts a short summary, and writes the managed skills and the description only after the owner approves. Every release checks for regressions, and the owner can type `run the regression check` when the platform, model, or memory changes.
+A GitHub template for putting any Grok Bot under release management. Each bot keeps its version skill, its core instructions, its knowledge skills, and its description in `bots/<slug>/`. After a pull request merges, that bot's routine follows the shared `bot-release` skill, posts a short summary and any flags, and writes the managed skills and the description only after the owner approves.
 
 ```mermaid
 flowchart TD
   merge[PR merges]
   wake[Routine wakes the bot]
-  summary[Summary in the bot chat]
-  evals[Owner types run the evals]
-  runs[Candidate vs installed runs]
-  table[Table and recommendation]
+  summary[Summary and flags in the bot chat]
   choice{Approve or Hold}
   apply[Approve writes skills and the description]
   hold[Hold changes nothing]
   patch[Fix goes in a new patch version]
-  check[Owner types run the regression check]
-  installed[Grade the installed skills only]
 
-  merge --> wake --> summary --> evals --> runs --> table --> choice
+  merge --> wake --> summary --> choice
   choice -->|Approve| apply
   choice -->|Hold| hold --> patch
-  check --> installed --> table
 ```
 
 ## Quick start
@@ -28,9 +22,9 @@ flowchart TD
 1. On GitHub, choose **Use this template** and keep the new repo private.
 2. Add that repo to the Cursor GitHub App's repository access.
 3. In the bot owner's Grok Bot, paste `docs/bot-release-skill.md` and say: save this as a shared skill named bot-release.
-4. Copy `bots/example-bot/` to `bots/<slug>/`. Fill in [`bot.yaml`](docs/USER-GUIDE.md#finding-your-bots-name-id-and-slug), move the profile instructions into the core skill, and set the version skill, `VERSION`, `CHANGELOG.md`, and the evals.
+4. Copy `bots/example-bot/` to `bots/<slug>/`. Fill in [`bot.yaml`](docs/USER-GUIDE.md#finding-your-bots-name-id-and-slug), move the profile instructions into the core skill, and set the version skill, `VERSION`, `CHANGELOG.md`, and the description.
 5. In that bot's own chat, create its routine from `routines/ROUTINE-TEMPLATE.md`.
-6. Ship a change on a branch, merge the pull request, type `run the evals` in the bot's chat, then Approve or Hold. After a platform or model change, type `run the regression check`.
+6. Ship a change on a branch, merge the pull request, then Approve or Hold in the bot's chat.
 
 ## What's in the template
 
@@ -38,8 +32,7 @@ flowchart TD
 .
 ├── .github/  # pull request checklist, owners, and issue forms
 │   ├── CODEOWNERS  # who reviews the shared skill, commented until you set handles
-│   ├── ISSUE_TEMPLATE/  # forms for bugs, features, and misses
-│   │   ├── bot_got_it_wrong.yml  # turn a miss into an eval case
+│   ├── ISSUE_TEMPLATE/  # forms for bugs and features
 │   │   ├── bug_report.yml  # what happened and what you expected
 │   │   ├── config.yml  # blank issues are off
 │   │   └── feature_request.yml  # problem, proposal, and whether the layout changes
@@ -53,9 +46,7 @@ flowchart TD
 │       ├── CHANGELOG.md  # what changed in this bot
 │       ├── DESCRIPTION.md  # bot description, applied on Approve
 │       ├── VERSION  # current semver
-│       ├── bot.yaml  # name, id, slug, skills, description, and evals
-│       ├── evals/  # cases for every release
-│       │   └── cases.yaml  # version cases, core cases, knowledge cases, and a regression example
+│       ├── bot.yaml  # name, id, slug, skills, and description
 │       └── skills/  # skills applied on Approve
 │           ├── example-bot-core/  # core skill folder
 │           │   └── SKILL.md  # working instructions, moved out of the profile
@@ -74,8 +65,8 @@ flowchart TD
 
 | Where | What |
 | --- | --- |
-| Managed in the repo | Core skill, knowledge skills, version skill, bot description, and eval cases. Versioned, tested, and applied on Approve. |
-| Text files | Playbooks, FAQs, and product notes go in a knowledge skill so they are versioned and tested. |
+| Managed in the repo | Core skill, knowledge skills, version skill, and bot description. Versioned and applied on Approve. |
+| Text files | Playbooks, FAQs, and product notes go in a knowledge skill so they are versioned with the bot. |
 | Not in the repo | Connectors and secrets need a human sign-in and never go in git. Memory is what the bot learns over time. |
 | Not yet | PDFs, spreadsheets, and images are uploaded in the app. The bot cannot write them. Routines are planned for a later version. |
 
@@ -83,7 +74,7 @@ The longer note is in [What about routines, files, connectors, memory?](docs/USE
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose a change, test it on a scratch bot, and tag a release.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose a change and tag a release.
 
 ## Docs
 

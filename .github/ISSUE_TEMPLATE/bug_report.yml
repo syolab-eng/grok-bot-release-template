@@ -21,9 +21,9 @@ body:
     validations:
       required: false
   - type: textarea
-    id: results
+    id: summary
     attributes:
-      label: Release message or results table
-      description: Paste the summary or the pass/fail table if you have one.
+      label: Release summary
+      description: Paste the summary and flags if you have them.
     validations:
       required: false

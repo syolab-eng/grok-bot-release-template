@@ -6,18 +6,17 @@ This is for people who improve this template, or a copy of it.
 
 Open an issue first for a big change. A small fix can go straight to a pull request.
 
-Use the issue forms: bug report, feature request, or bot got it wrong.
+Use the issue forms: bug report or feature request.
 
-## Prove it with an eval
+## Check a skill change
 
-A change to `docs/bot-release-skill.md`, or to a bot's skills, must add an eval case in `evals/cases.yaml` that proves the new behavior. If something used to work, add a regression case for it too.
+A change to `docs/bot-release-skill.md`, or to a bot's skills, should still match the user guide: the routine posts a summary and flags, then the approver picks Approve or Hold.
 
-## Test on a scratch bot
+## Try a copy
 
 1. Copy this template into a private repo.
-2. Point a test bot's routine at that repo.
-3. Run the evals.
-4. Paste the results table into the pull request.
+2. Point a scratch bot's routine at that repo.
+3. Merge a small change and confirm the summary, the flags, and the Approve or Hold question.
 
 ## What not to commit
 

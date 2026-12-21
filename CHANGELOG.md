@@ -5,6 +5,12 @@ All notable changes to this template will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-21
+### Removed
+- Eval cases, the `evals/` folder, and the `evals` and `runs` fields in `bot.yaml`.
+- Release grading, regression checks, and the step that turned a miss into a case.
+- The release flow is now the summary and flags, then Approve or Hold.
+
 ## [1.2.0] - 2026-12-10
 ### Added
 - Knowledge skills for facts, and a bot description file applied on Approve.
@@ -17,4 +23,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.0] - 2026-12-10
 ### Added
 - Initial template: user guide, shared bot-release skill copy, example bot, routine template, and pull request checklist.
-- Regression prevention: a core skill for the bot's working instructions, core eval cases that run on every release, 3 runs with a majority vote, a Hold when a required case regresses, `run the regression check` after a platform, model, connector, or memory change, and a place to turn each miss into a test.
+- A core skill for the bot's working instructions, so prompt changes go through a pull request before they are applied.

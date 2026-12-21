@@ -8,19 +8,16 @@ bot:
 
 repo: "<owner>/<repo>"                       # owner/name of this repo
 path: bots/example-bot                       # this folder, relative to the repo root
-branch: main                                 # a merge to this branch is a release candidate
+branch: main                                 # a merge to this branch is a release
 
 approvers:                                   # who picks Approve or Hold, in the bot's own chat
   - "<Owner name> (owner)"                   # on a shared bot: the owner or a manager
 
 managed_skills:                              # skill ids applied from skills/<id>/SKILL.md on Approve
   - example-bot-release
-  - example-bot-core                         # the bot's working instructions, moved out of the profile so prompt changes are reviewed and tested
+  - example-bot-core                         # the bot's working instructions, moved out of the profile so prompt changes are reviewed
   - example-bot-reference                    # knowledge skill: facts, not steps
 
 version_skill: example-bot-release           # the skill that answers "which version are you running?"
 
 description_file: DESCRIPTION.md             # applied as the bot description on Approve
-
-evals: evals/cases.yaml                      # relative to path
-runs: 3                                      # each eval case runs this many times per side; majority decides
