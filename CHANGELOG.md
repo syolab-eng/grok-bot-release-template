@@ -5,6 +5,11 @@ All notable changes to this template will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-21
+### Added
+- One-message init. In a bot's chat, `initialize bot-release for <owner>/<repo>` opens the scaffold pull request and creates the pr-merged routine.
+- A new `bots/<slug>/` folder is a first release and posts `v0.1.0 (first release)`.
+
 ## [2.0.0] - 2026-12-21
 ### Removed
 - Eval cases, the `evals/` folder, and the `evals` and `runs` fields in `bot.yaml`.
