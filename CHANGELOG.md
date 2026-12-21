@@ -5,6 +5,10 @@ All notable changes to this template will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-21
+### Added
+- A Git-only source control rule in the example core skill, and in every `<slug>-core` that init writes. Instruction, format, and behavior changes open a pull request instead of being edited in chat.
+
 ## [2.1.0] - 2026-12-21
 ### Added
 - One-message init. In a bot's chat, `initialize bot-release for <owner>/<repo>` opens the scaffold pull request and creates the pr-merged routine.
