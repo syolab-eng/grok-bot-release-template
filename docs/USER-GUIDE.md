@@ -75,6 +75,8 @@ The slug is the bot's name in lowercase kebab-case. Add `slug <slug>` in the sam
 
 Init runs only in an owner chat turn of that bot. It stops if `bots/<slug>/` is already on that branch.
 
+Initialized bots include a Git-only change rule in `<slug>-core`. The bot does not edit its description or bot-scoped skills in chat. When you ask it to change its instructions, format, or behavior, it opens a pull request so the update goes through merge and Approve.
+
 ## Set up a bot by hand
 
 Use this when you want to write the folder yourself.
