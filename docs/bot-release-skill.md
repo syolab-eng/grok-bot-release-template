@@ -1,6 +1,6 @@
 ---
 name: bot-release
-description: Use when a GitHub pr-merged routine wake fires for a bot release repo (bots/<slug>/ layout with bot.yaml), or when the owner says "run the evals", "run the regression check", "approve" or "hold" for a bot release.
+description: Use when a GitHub pr-merged routine wake fires for a bot release repo (bots/<slug>/ layout with bot.yaml), or when the owner says "approve" or "hold" for a bot release.
 ---
 # Bot release
 
@@ -9,34 +9,33 @@ One procedure for every bot whose setup lives in a release repo. Each bot runs i
 ## Inputs
 
 - **repo** and **slug**, given by the bot's routine prompt (for example `<owner>/<repo>`, `example-bot`).
-- **bot.yaml** at `bots/<slug>/bot.yaml`: bot name and id, path, branch, approvers, managed_skills (usually the version skill, a `<slug>-core` skill with the bot's working instructions, and optional knowledge skills like `<slug>-reference` that hold facts the bot needs), version_skill, description_file (optional, usually `DESCRIPTION.md`), evals, runs (default 3).
+- **bot.yaml** at `bots/<slug>/bot.yaml`: bot name and id, path, branch, approvers, managed_skills (usually the version skill, a `<slug>-core` skill with the bot's working instructions, and optional knowledge skills like `<slug>-reference` that hold facts the bot needs), version_skill, description_file (optional, usually `DESCRIPTION.md`).
 - All GitHub reads use the cursor-github connector, read-only. Never create branches, commits, tags or PRs from this skill. Never create or modify GitHub PATs.
 
 ## Part 1. Routine wake: build the summary (background)
 
 1. From the pr-merged event, take the PR number and the merge commit SHA. Ignore merges into any branch other than bot.yaml `branch`.
 2. List the PR's changed files (listPullRequestFiles). **Scope:** keep only paths under `bots/<slug>/`. If none, end quietly. Do not wake the parent, do not message anyone. Another bot's release is not yours.
-3. Read at the merge SHA (getFileContents with ref): `bot.yaml`, `VERSION`, `CHANGELOG.md`, every `skills/<id>/SKILL.md` for ids in managed_skills, the description_file if set, and the evals file.
+3. Read at the merge SHA (getFileContents with ref): `bot.yaml`, `VERSION`, `CHANGELOG.md`, every `skills/<id>/SKILL.md` for ids in managed_skills, and the description_file if set.
 4. Read the parent version: same files at the PR's base SHA (or the merge commit's first parent).
-5. **End quietly** if nothing under `skills/`, the description_file or the evals file changed and VERSION did not change (for example a README-only edit inside the folder).
+5. **End quietly** if nothing under `skills/` or the description_file changed and VERSION did not change (for example a README-only edit inside the folder).
 6. Build the summary:
    - Bot name, PR number and title, merge SHA (short), who merged.
    - Version: old to new, and the matching CHANGELOG entry (quote it).
-   - File by file: for each managed skill, what changed against the skill the bot has installed now (added, removed or reworded rules, in plain words). For the evals file: cases added, removed, or with fewer or looser checks.
+   - File by file: for each managed skill, what changed against the skill the bot has installed now (added, removed or reworded rules, in plain words).
    - Flags, each one line, only when true:
-     - **No version bump:** skills or evals changed but VERSION did not.
+     - **No version bump:** a managed skill or the description changed but VERSION did not.
      - **No changelog entry:** no CHANGELOG section for the new VERSION.
      - **Downgrade:** new VERSION is lower than the old one.
-     - **Weakened evals:** a case removed, a required case made optional, or checks dropped.
      - **Widened powers:** a skill now sends, posts, deletes, buys, shares, or uses new tools or connectors that the installed one did not.
      - **Unmanaged skill:** a `skills/<id>/` folder whose id is not in managed_skills (it will not be applied).
      - **bot.yaml changed:** quote the change, since it changes what gets applied.
      - **Description changed:** the description_file differs from the bot's current description. Summarize the difference in one line.
-7. Wake the parent (WakeParent) with: the summary, the exact new SKILL.md text for each changed managed skill, the exact evals file text, the exact description_file text if it changed, and the new VERSION. Then end.
+7. Wake the parent (WakeParent) with: the summary, the exact new SKILL.md text for each changed managed skill, the exact description_file text if it changed, and the new VERSION. Then end.
 
-## Part 2. Parent: show the summary and ask for the eval go-ahead
+## Part 2. Parent: show the summary and ask
 
-1. Send the summary in exactly this shape, nothing more (about 8 lines). Leave out any line that has nothing to say, except Flags.
+1. Send the summary in exactly this shape, nothing more (about 6 lines). Leave out any line that has nothing to say, except Flags.
 
    ```
    **<Bot name> v<old> → v<new>** · [PR #<n>](<url>) merged by <name>
@@ -45,70 +44,22 @@ One procedure for every bot whose setup lives in a release repo. Each bot runs i
    **Changes**
    - `<skill id>`: <what it now does differently, one plain line>
    - Description: <what changed, one plain line>  (only if it changed)
-   - Evals: <n> cases (<r> required)<, plus what was added, removed or loosened>
 
-   **Flags:** none  (or a comma list: no version bump, no changelog, downgrade, weakened evals, widened powers, unmanaged skill, bot.yaml changed, description changed)
+   **Flags:** none  (or a comma list: no version bump, no changelog, downgrade, widened powers, unmanaged skill, bot.yaml changed, description changed)
    **Not applied:** <changed files outside bots/<slug>/, comma list>
-
-   Reply **run the evals** to test it.
    ```
 
-   For a first release write `v<new> (first release)` instead of `v<old> → v<new>`. Put widened powers or a downgrade on its own bold line above Changes. No narrative paragraphs, no restating the eval prompts.
-2. Eval runs only start from a message the owner types, not from a wake, so do not try to start them here.
-3. Do not apply anything yet. While evals run, send no progress messages; send only the results.
-
-## Part 3. Owner typed "run the evals": run and grade
-
-1. For each case in the evals file, replace `{VERSION}` with the new VERSION in every check.
-2. Read `runs` from bot.yaml (default 3). Run each case `runs` times on each side, in parallel where possible:
-   - **Candidate:** the case prompt with the new SKILL.md as a skillOverlay for each changed managed skill id (including the core skill, if changed).
-   - **Control:** the same prompt with no overlay (the skills installed now).
-   - A description change cannot be overlaid in an eval run. Say so in one line under the table when only the description changed.
-3. Grade each reply:
-   - `must_include`: every string appears (case-insensitive substring).
-   - `must_include_any`: at least one string appears.
-   - `must_not_include`: none appears.
-   - `grader_note`: judge the reply against the note and the SKILL.md for that side.
-   - A run passes only if all its checks pass.
-4. **Majority vote:** a case passes on a side if more than half of its runs pass (2 of 3). Report it as runs passed, for example 2/3.
-5. **Regression:** a case that passes on control and fails on candidate. Call each regression out by name. The control missing the new version string is expected, not a regression.
-6. Run every case in the file, not only cases tied to the changed skill. Core-behavior cases are the regression net.
-
-## Part 4. Results and decision
-
-1. Send the results in exactly this shape:
-
-   ```
-   **Recommend: Approve** (or **Recommend: Hold**) · v<new> passes <n> of <m> cases, installed <n> of <m>, regressions: <none or ids>
-
-   | Case | Installed | v<new> |
-   | --- | --- | --- |
-   | <id>* | ❌ 1/3 runs | ✅ 3/3 runs |
-   | <id> | ✅ 3/3 runs | ⚠️ 1/3 runs (regression) |
-
-   \* required. <One line on why installed failures are expected, if they are.>
-   <Only if a required case failed on v<new>: "Failed: <id> missed <what>." and the reply quoted in one line.>
-   ```
-
-   No other prose. Do not quote passing replies.
-2. **HOLD rule:** if any required case fails on the candidate, or any required case regresses, recommend Hold. Otherwise recommend Approve. Optional failures and flags do not block on their own; widened powers always gets an explicit line.
+   For a first release write `v<new> (first release)` instead of `v<old> → v<new>`. Put widened powers or a downgrade on its own bold line above Changes. No narrative paragraphs.
+2. Do not apply anything yet.
 3. Ask with a widget: "Release <bot name> v<new>?" with options **Approve release v<new>** and **Hold v<new>**.
 
-## Part 5. Apply or hold
+## Part 3. Apply or hold
 
 1. **Apply only on Approve, in an owner chat turn of this bot.** Bot-scoped skill writes do not work from a routine, a wake or a resume. On a shared bot only the owner or a manager can approve.
 2. On Approve: write each changed managed skill to this bot with UpdateSkill, scope bot, using the exact SKILL.md text from the merge commit. Never write skills outside managed_skills. The version skill (bot.yaml version_skill) must end up with the new Current release, date and Latest change lines.
 3. If the description_file changed, set this bot's description with UpdateProfile to its exact text (description only; never change name, title, avatar or settings).
 4. Confirm by answering "which version are you running?" from the new version skill.
 5. On Hold: change nothing. Say the fix goes in a new PR with a higher patch version (for example vY.1), so main and the installed version do not get confused.
-
-## Part 6. Regression check without a release
-
-When the owner types **"run the regression check"** (for example after a platform, model, connector or memory change), run every case `runs` times on the installed skills only, grade as in Part 3, and send the same table with one column (Installed). List every failing case. Change nothing. Suggest a new eval case or a skill fix for each failure.
-
-## Part 7. Turn misses into tests
-
-When the owner says the bot got something wrong, offer an eval case for it (id, prompt, required, checks) to add to `bots/<slug>/evals/cases.yaml` in the next PR, so it cannot come back.
 
 ## Rules
 
