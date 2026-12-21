@@ -22,9 +22,10 @@ flowchart TD
 1. On GitHub, choose **Use this template** and keep the new repo private.
 2. Add that repo to the Cursor GitHub App's repository access.
 3. In the bot owner's Grok Bot, paste `docs/bot-release-skill.md` and say: save this as a shared skill named bot-release.
-4. Copy `bots/example-bot/` to `bots/<slug>/`. Fill in [`bot.yaml`](docs/USER-GUIDE.md#finding-your-bots-name-id-and-slug), move the profile instructions into the core skill, and set the version skill, `VERSION`, `CHANGELOG.md`, and the description.
-5. In that bot's own chat, create its routine from `routines/ROUTINE-TEMPLATE.md`.
-6. Ship a change on a branch, merge the pull request, then Approve or Hold in the bot's chat.
+4. In that bot's own chat, send: `initialize bot-release for <owner>/<repo>`
+5. Merge the pull request it opens. The bot posts the v0.1.0 summary. Approve or Hold in that chat.
+
+To set a bot up by hand, copy `bots/example-bot/` and create the routine from `routines/ROUTINE-TEMPLATE.md`. Details are in the [user guide](docs/USER-GUIDE.md#set-up-a-bot-by-hand).
 
 ## What's in the template
 
@@ -58,7 +59,7 @@ flowchart TD
 │   ├── USER-GUIDE.md  # how to set up a bot and ship a release
 │   └── bot-release-skill.md  # shared release skill
 └── routines/  # how to create the per-bot routine
-    └── ROUTINE-TEMPLATE.md  # pr-merged routine and a paste line
+    └── ROUTINE-TEMPLATE.md  # init line, trigger, and hand-setup paste
 ```
 
 ## What's managed here and what isn't
@@ -68,7 +69,7 @@ flowchart TD
 | Managed in the repo | Core skill, knowledge skills, version skill, and bot description. Versioned and applied on Approve. |
 | Text files | Playbooks, FAQs, and product notes go in a knowledge skill so they are versioned with the bot. |
 | Not in the repo | Connectors and secrets need a human sign-in and never go in git. Memory is what the bot learns over time. |
-| Not yet | PDFs, spreadsheets, and images are uploaded in the app. The bot cannot write them. Routines are planned for a later version. |
+| Not yet | PDFs, spreadsheets, and images are uploaded in the app. The bot cannot write them. The release routine is created in the bot's chat, not stored in the repo. |
 
 The longer note is in [What about routines, files, connectors, memory?](docs/USER-GUIDE.md#what-about-routines-files-connectors-memory).
 
